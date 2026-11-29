@@ -393,7 +393,8 @@ The model **passes its checks** (@fig-h5-diag, @fig-h5-av):
 | **H5c** | Services meet needs (Q33) | .27 | < .001 | **Supported** |
 | **H5d** | Simple loan applications (Q34) | −.07 | .390 | **Not supported** |
 
+
 # Appendix {.unnumbered}
 
-- **GitHub Repository:** [Case 31 H5a-H5d](https://github.com/Simrank-DM/IBM6500-F26/tree/main/IC-Case%2031/IC-Case%2031%20-%20Summary%20of%20Data%20Analysis%20for%20H5a-H5d)
-- **GitHub Pages:** [Case 31 H5a-H5d Report](https://simrank-dm.github.io/IBM6500-F26/IC-Case%2031/IC-Case%2031%20-%20Summary%20of%20Data%20Analysis%20for%20H5a-H5d/IC-Case31-Summary-H5a-H5d-Simran-Kaur.html)
+- **GitHub Repository:** [Case 31 H5a–H5d](https://github.com/Simrank-DM/IBM6500-F26/tree/main/IC-Case%2031/IC-Case%2031-%20Summary%20of%20Data%20Analysis%20for%20H5a-H5d)
+- **GitHub Pages:** [Case 31 H5a–H5d Report](https://simrank-dm.github.io/IBM6500-F26/IC-Case%2031/IC-Case%2031-%20Summary%20of%20Data%20Analysis%20for%20H5a-H5d/IC-Case31-Summary-H5a-H5d-Simran-Kaur.html)
