@@ -1,0 +1,482 @@
+---
+title: "M07: Data Analytics with Google Cloud BigQuery and Looker Studio"
+subtitle: "IBM 6500 · LinkedIn Learning summary"
+author: "Simran Kaur"
+date: 2026-11-28
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 2
+    toc-location: right
+    number-sections: false
+    theme: default
+    include-in-header:
+      text: |
+        <style>
+        /* M07 report styles: green (structure) + blue (accents and links) */
+        :root {
+          --green: #2c5e53;
+          --green-tint: #f2f7f5;
+          --green-rule: #d5e3de;
+          --blue: #2563a8;
+          --blue-tint: #eef4fb;
+          --ink: #1f2a2e;
+          --ink-soft: #5b6670;
+          --rule: #e3e6e8;
+          --code-bg: #f5f7f8;
+          --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+          --mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        }
+
+        body {
+          background: #fff;
+          color: var(--ink);
+          font-family: var(--sans);
+          font-size: 16.5px;
+          line-height: 1.7;
+        }
+
+        /* Title card */
+        #title-block-header {
+          background: var(--green-tint);
+          border: 1px solid var(--green-rule);
+          border-top: 6px solid var(--green);
+          border-radius: 12px;
+          padding: 2rem 2.25rem 1.5rem;
+          margin: 2rem 0 2.5rem;
+        }
+        #title-block-header .title {
+          font-family: var(--sans);
+          font-weight: 700;
+          font-size: 2.3rem;
+          line-height: 1.2;
+          color: var(--green);
+          margin-bottom: 0.75rem;
+          padding-bottom: 1rem;
+          border-bottom: 1px solid var(--green-rule);
+        }
+        #title-block-header .subtitle {
+          font-size: 1.1rem;
+          font-weight: 500;
+          color: var(--blue);
+          margin-top: 0;
+          padding-top: 0;
+        }
+        .quarto-title-meta { margin-top: 1.25rem; }
+        .quarto-title-meta-heading {
+          font-size: 0.75rem;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: var(--ink-soft);
+        }
+        .quarto-title-meta-contents { font-size: 0.95rem; color: var(--ink); }
+
+        /* Headings */
+        h2 {
+          font-family: var(--sans);
+          font-weight: 700;
+          font-size: 1.75rem;
+          color: var(--green);
+          margin-top: 3rem;
+          padding-bottom: 0.5rem;
+          border-bottom: 1px solid var(--rule) !important;
+        }
+        h2 .header-section-number { color: var(--blue); margin-right: 0.3em; }
+        h3 {
+          font-family: var(--sans);
+          font-weight: 650;
+          font-size: 1.2rem;
+          color: var(--green);
+          margin-top: 2rem;
+        }
+        h3 .header-section-number { color: var(--blue); font-weight: 600; margin-right: 0.35em; }
+
+        strong { font-weight: 650; }
+        a { color: var(--blue); text-underline-offset: 3px; }
+
+        /* Inline terms follow the surrounding study-note typography */
+        :not(pre) > code {
+          font-family: var(--sans) !important;
+          font-size: inherit !important;
+          color: inherit !important;
+          background: transparent !important;
+          padding: 0 !important;
+          border: 0 !important;
+          border-radius: 0 !important;
+        }
+
+        /* Code blocks */
+        div.sourceCode, pre.sourceCode {
+          background: var(--code-bg) !important;
+          border: 1px solid var(--rule);
+          border-left: 4px solid var(--blue);
+          border-radius: 6px;
+        }
+        pre.sourceCode code, div.sourceCode code {
+          font-family: var(--mono);
+          font-size: 0.84rem;
+          line-height: 1.6;
+          color: var(--ink);
+        }
+        div.sourceCode { margin: 1.25rem 0 1.5rem; }
+
+        /* SQL syntax colors: cleaner green + blue instead of red */
+        pre.sourceCode span.kw,
+        pre.sourceCode span.cf,
+        pre.sourceCode span.im {
+          color: var(--blue) !important;
+          font-weight: 700;
+        }
+        pre.sourceCode span.fu,
+        pre.sourceCode span.dt,
+        pre.sourceCode span.va,
+        pre.sourceCode span.ot,
+        pre.sourceCode span.at {
+          color: var(--green) !important;
+          font-weight: 650;
+        }
+        pre.sourceCode span.st,
+        pre.sourceCode span.vs,
+        pre.sourceCode span.ch {
+          color: var(--blue) !important;
+        }
+        pre.sourceCode span.bn,
+        pre.sourceCode span.dv,
+        pre.sourceCode span.fl {
+          color: #2f7a67 !important;
+          font-weight: 600;
+        }
+        pre.sourceCode span.co {
+          color: var(--ink-soft) !important;
+          font-style: italic;
+        }
+        pre.sourceCode span.op,
+        pre.sourceCode span.pp,
+        pre.sourceCode span.sc,
+        pre.sourceCode span.er,
+        pre.sourceCode span.ss {
+          color: var(--ink) !important;
+        }
+
+        /* Tables: green header, white text */
+        table {
+          font-size: 0.95rem;
+          border-collapse: collapse;
+          margin: 1.5rem 0;
+          width: 100%;
+        }
+        table thead th {
+          background: var(--green) !important;
+          color: #fff !important;
+          font-weight: 600;
+          padding: 0.7rem 0.85rem;
+          border: none !important;
+        }
+        table tbody td {
+          padding: 0.65rem 0.85rem;
+          border-bottom: 1px solid var(--rule);
+        }
+        table tbody tr:nth-child(even) td { background: var(--green-tint); }
+
+        /* Figures */
+        .quarto-figure img, figure img {
+          border: 1px solid var(--rule);
+          border-radius: 8px;
+          background: #fff;
+        }
+        figcaption, .figure-caption {
+          font-size: 0.85rem;
+          color: var(--ink-soft);
+          text-align: center;
+          margin-top: 0.6rem;
+        }
+
+        /* Callouts: blue */
+        .callout {
+          border-left-color: var(--blue) !important;
+          background: var(--blue-tint);
+          border-radius: 6px;
+        }
+        .callout .callout-header { background: transparent !important; }
+        .callout-title-container { color: var(--blue); font-weight: 650; }
+
+        /* Table of contents */
+        #TOC { font-size: 0.9rem; }
+        #toc-title { font-size: 0.9rem; color: var(--ink); font-weight: 600; }
+        #TOC a, #TOC .nav-link { color: var(--ink-soft); }
+        #TOC .nav-link.active, #TOC a.active, #TOC a.nav-link.active {
+          color: var(--blue) !important;
+          border-left-color: var(--green) !important;
+          font-weight: 600;
+        }
+
+        ul li::marker, ol li::marker { color: var(--green); }
+
+        @media (max-width: 768px) {
+          #title-block-header { padding: 1.5rem 1.25rem 1.25rem; }
+          #title-block-header .title { font-size: 1.8rem; }
+          h2 { font-size: 1.45rem; }
+        }
+        </style>
+    toc-title: Contents
+    fig-cap-location: bottom
+    code-copy: true
+    highlight-style: github
+execute:
+  eval: false
+---
+
+## Overview
+
+This study note summarizes what I learned from the LinkedIn Learning course *Data Analytics with Google Cloud BigQuery and Looker Studio*. The course uses historical weather data to study temperature trends while introducing SQL and data visualization.
+
+**Purpose:** To understand how to prepare data in BigQuery and turn query results into meaningful visuals in Looker Studio.
+
+```{=html}
+<figure style="margin: 1.7rem 0;">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 105" role="img" aria-label="BigQuery to Looker Studio workflow" style="width:100%;height:auto;font-family:Arial,sans-serif;">
+<defs><marker id="wf-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#2563a8"/></marker></defs>
+<rect x="4" y="12" width="160" height="76" rx="5" fill="#f2f7f5" stroke="#2c5e53"/>
+<text x="84" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#2c5e53">BigQuery</text>
+<text x="84" y="64" text-anchor="middle" font-size="12" fill="#1f2a2e">Public dataset</text>
+<path d="M164 50 H181" stroke="#2563a8" fill="none" marker-end="url(#wf-arrow)"/>
+<rect x="184" y="12" width="160" height="76" rx="5" fill="#eef4fb" stroke="#2563a8"/>
+<text x="264" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#2563a8">SQL query</text>
+<text x="264" y="64" text-anchor="middle" font-size="12" fill="#1f2a2e">Filter, aggregate, join</text>
+<path d="M344 50 H361" stroke="#2563a8" fill="none" marker-end="url(#wf-arrow)"/>
+<rect x="364" y="12" width="160" height="76" rx="5" fill="#f2f7f5" stroke="#2c5e53"/>
+<text x="444" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#2c5e53">Query results</text>
+<text x="444" y="64" text-anchor="middle" font-size="12" fill="#1f2a2e">Saved tables</text>
+<path d="M524 50 H541" stroke="#2563a8" fill="none" marker-end="url(#wf-arrow)"/>
+<rect x="544" y="12" width="160" height="76" rx="5" fill="#eef4fb" stroke="#2563a8"/>
+<text x="624" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#2563a8">Looker Studio</text>
+<text x="624" y="64" text-anchor="middle" font-size="12" fill="#1f2a2e">Connect data</text>
+<path d="M704 50 H721" stroke="#2563a8" fill="none" marker-end="url(#wf-arrow)"/>
+<rect x="724" y="12" width="160" height="76" rx="5" fill="#f2f7f5" stroke="#2c5e53"/>
+<text x="804" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#2c5e53">Visualization</text>
+<text x="804" y="64" text-anchor="middle" font-size="12" fill="#1f2a2e">Charts and dashboards</text>
+</svg>
+<figcaption>BigQuery to Looker Studio workflow used throughout the course.</figcaption>
+</figure>
+```
+
+Each chapter adds one SQL skill in BigQuery and one chart skill in Looker Studio, then ends with a challenge that uses both:
+
+| Chapter | SQL skill | Looker Studio skill |
+|---|---|---|
+| 1. Line charts | Aggregation, wildcard tables | Line chart |
+| 2. Dimensions and column charts | Joins, string functions | Breakdown dimensions, column chart, updating a data source |
+| 3. Intermediate SQL and geo charts | Multi-table joins, WITH clauses | Geo chart |
+
+**Dataset: NOAA GSOD**
+
+Everything uses NOAA's Global Surface Summary of the Day, a free public dataset at bigquery-public-data.noaa_gsod:
+
+- There is **one table per year** (gsod1929 onward).
+- Each row is one weather station on one day, with fields like stn, wban, year, mo, da, and temp (daily mean, °F).
+- year is stored as a **string**, which matters for the string and casting tricks later.
+- A separate **stations** table has each station's name, country, and coordinates.
+
+## Chapter 1: Line charts from BigQuery data
+
+**BigQuery and Looker Studio**
+
+**BigQuery** is Google Cloud's serverless data warehouse. You write SQL in the browser and Google handles storage and compute. **Looker Studio** (formerly Data Studio) is Google's free reporting tool that turns a table or query into charts and dashboards. BigQuery shapes the data, and Looker Studio tells the story.
+
+**Using a public dataset**
+
+Public datasets sit in the bigquery-public-data project, which you star in the Explorer panel to browse. The structure is **project → dataset → table**, and each table has three tabs I kept going back to:
+
+- **Schema**: column names and types (this is where I saw year is a string)
+- **Details**: size, row count, and the table ID to copy into a query
+- **Preview**: a free sample of rows, unlike running a query, which is billed
+
+**Running a query**
+
+Table IDs go in backticks. Before running, the validator shows how much data the query will scan. BigQuery bills by bytes processed, so selecting only the columns you need instead of SELECT * keeps it cheap.
+
+```sql
+SELECT stn, year, mo, da, temp
+FROM `bigquery-public-data.noaa_gsod.gsod1929`
+LIMIT 10;
+```
+
+**Aggregation functions**
+
+Aggregation functions such as **AVG, COUNT, SUM, MIN, and MAX** help summarize data. GROUP BY is used to organize the results into groups. The order of SQL clauses is SELECT, FROM, WHERE, GROUP BY, and ORDER BY.
+
+**Aggregating across multiple tables**
+
+Since each year is its own table, the course uses a **wildcard table**. gsod* matches every table with that prefix, so one query covers every year. (The pseudo-column _TABLE_SUFFIX can narrow it to a range when needed.)
+
+**Creating a line chart**
+
+The line chart lesson used a small practice file, a gelateria's monthly sales (Data-Sheet-Gelateria.csv), uploaded straight into Looker Studio. It made the basics easy to see before switching back to BigQuery: a chart needs a **dimension** (what to group by, here month) and a **metric** (what to measure, here sales), and a line chart is the natural choice for change over time. One thing I noticed is that the sales values are stored with commas in quotes ("24,000"), so I had to make sure Looker Studio read them as numbers, not text.
+
+BigQuery results can go to Looker Studio two ways: **Explore data → Explore with Looker Studio** from the results pane, or adding BigQuery as a data source in a report (a saved table or custom query).
+
+**Challenge: global temperature changes**
+
+The challenge was to plot the global average temperature by year. The course solution is short:
+
+```sql
+SELECT
+  AVG(temp) AS mean_temp,
+  year
+FROM `bigquery-public-data.noaa_gsod.gsod*`
+GROUP BY year
+ORDER BY year;
+```
+
+With year as the dimension and mean_temp as the metric, the line chart shows the trend across the whole record.
+
+::: {.callout-note appearance="simple" icon="false"}
+**Data quality note**
+GSOD stores missing readings as 9999.9 instead of NULL. The solution query doesn't filter them out, so years with many missing readings can get pulled upward. Adding WHERE temp != 9999.9 is a cheap safeguard I'd use on real work.
+:::
+
+## Chapter 2: Dimensions and column charts
+
+**Joining two datasets**
+
+The daily tables don't say where a station is, so the next step was **joining** to stations to bring in country. In BigQuery a plain JOIN is an inner join that only keeps rows matching on both sides. LEFT, RIGHT, and FULL OUTER joins keep unmatched rows too. Aliases (gsod, stations) keep the query readable. The course joins on stn = usaf. Strictly speaking a station is identified by usaf plus wban, so adding AND gsod.wban = stations.wban makes the join more precise.
+
+**Dimensions in line and column charts**
+
+Adding country as a **breakdown dimension** splits one line into a line per country. A column chart turns the same fields into grouped bars, which is better for side-by-side comparison than for reading a trend. Keeping the number of series small is what keeps a chart readable.
+
+**String functions**
+
+String functions clean and combine text: CONCAT, SUBSTR, UPPER, LOWER, TRIM. BigQuery also concatenates with || ('Big' || 'Query' gives BigQuery), while + and & don't work on strings. Because year is a string, SUBSTR(year, 1, 3) || "0s" turns 1987 into 1980s, which creates a decade field with no math.
+
+**Updating an existing data source**
+
+When the query behind a data source changes, especially when columns are added or removed, Looker Studio needs the data source **reconnected / fields refreshed** before it sees the new schema. Changing which existing field a chart uses doesn't require that.
+
+**Challenge: temperature trends in selected countries**
+
+The challenge was to compare temperature trends in the United States, United Kingdom, and India across the 20th century. The solution narrows the wildcard to gsod19* (the 1900s only), joins in the country, builds the decade label, and filters with WHERE:
+
+```sql
+SELECT
+  AVG(temp) AS mean_temp,
+  year,
+  SUBSTR(year, 1, 3) || "0s" AS decade,
+  country
+FROM `bigquery-public-data.noaa_gsod.gsod19*` AS gsod
+JOIN `bigquery-public-data.noaa_gsod.stations` AS stations
+  ON gsod.stn = stations.usaf
+WHERE country IN ("US", "UK", "IN")
+GROUP BY year, country
+ORDER BY year, country;
+```
+
+Since the query and data source were already updated, the final step in Looker Studio was switching the chart's dimension from year to decade, keeping country as the breakdown, and sorting ascending.
+
+## Chapter 3: Intermediate SQL and geo charts
+
+**Creating a geo chart**
+
+A **geo chart** shades countries or regions by a metric, but the location field has to be a recognized geographic type. GSOD only has two-letter codes, so the course uploads an ISO country code list (iso-country-codes.csv) into BigQuery as a table and joins it in. That gives each station's country a proper name and an Alpha_2_code Looker Studio can map:
+
+```sql
+SELECT
+  AVG(temp) AS mean_temp,
+  English_short_name_lower_case,
+  ANY_VALUE(Alpha_2_code) AS location
+FROM `bigquery-public-data.noaa_gsod.gsod2022` AS gsod
+JOIN `bigquery-public-data.noaa_gsod.stations` AS stations
+  ON stations.usaf = gsod.stn
+JOIN `my_project.m07.iso_country_codes` AS iso
+  ON stations.country = iso.Alpha_2_code
+WHERE English_short_name_lower_case IS NOT NULL
+GROUP BY English_short_name_lower_case
+ORDER BY English_short_name_lower_case;
+```
+
+Two new things here: joining **three** tables in one query, and ANY_VALUE(), which returns one value from each group. It's handy when every row in the group has the same value and you just need it carried along.
+
+::: {.callout-note appearance="simple" icon="false"}
+**Country code note**
+GSOD's country column uses FIPS codes, not ISO codes, and the two systems mostly agree but not always. The UK is UK in FIPS but GB in ISO, so it drops out of this join, and AS is Australia in FIPS but American Samoa in ISO. For real work I'd use a FIPS-to-ISO crosswalk, but the lesson's point, matching a code to a geo field type, still holds.
+:::
+
+**Anatomy of a complex SQL query**
+
+This lesson broke a harder question into steps with a **WITH** clause (a common table expression, or CTE). A CTE is a named subquery the rest of the query can use like a table, so you can build the logic in readable layers instead of nesting everything at once.
+
+**Challenge: comparing countries' temperature changes**
+
+The final challenge asked how far each country's yearly temperature sits from its own long-run baseline:
+
+```sql
+WITH temperature_data AS (
+  SELECT
+    country AS country_code,
+    CAST(year AS INT) AS year_int,
+    AVG(temp) AS mean_temp
+  FROM `bigquery-public-data.noaa_gsod.gsod*` AS gsod
+  JOIN `bigquery-public-data.noaa_gsod.stations` AS stations
+    ON stations.usaf = gsod.stn
+  WHERE country IS NOT NULL
+  GROUP BY year, country
+)
+SELECT
+  country_code,
+  DATETIME(year_int, 1, 1, 0, 0, 0) AS year_datetime,
+  year_int,
+  mean_temp,
+  baseline_temp,
+  mean_temp - baseline_temp AS temp_delta
+FROM temperature_data
+JOIN (
+  SELECT
+    AVG(mean_temp) AS baseline_temp,
+    country_code
+  FROM temperature_data
+  WHERE year_int >= 1973
+  GROUP BY country_code
+) USING (country_code)
+ORDER BY year_int, country_code;
+```
+
+How I read it, step by step:
+
+1. **temperature_data** (the CTE) averages temperature per country per year, and CAST turns the string year into an integer.
+2. The **subquery** reuses that CTE to compute each country's **baseline**, its average from 1973 onward.
+3. The **final SELECT** joins the two USING (country_code) and subtracts to get temp_delta. DATETIME(year_int, 1, 1, 0, 0, 0) turns the year into a real date so Looker Studio can treat it as a time dimension and filter by date range.
+
+In Looker Studio, temp_delta became the geo chart's color metric, and with a date range control a viewer can pick a year and see which countries ran warmer or cooler than their baseline.
+
+## Key takeaways and reflection
+
+- **Shape the data in SQL first.** When the query already returns one row per year or per country, the chart takes minutes.
+- **Read the data's quirks before trusting a number.** The 9999.9 placeholder, string-typed years, and FIPS versus ISO codes each change results without throwing an error.
+- **Mind the cost.** Preview instead of querying, name only the columns you need, and check the validator.
+- **Match the chart to the question:** line for trends, column for comparisons, geo for location.
+- **Keep data sources in sync** by refreshing fields when a query's columns change.
+- **Use WITH to build complex logic in layers** that are easy to read and debug.
+
+What I found useful was seeing how BigQuery and Looker Studio work together. Preparing and grouping data in SQL makes it easier to create charts and interpret the results. This also connects to our GA4 work in IBM 6500, where I can use similar queries to compare channels, conversions and campaign performance. I can also use geo charts to compare markets and build dashboards that are easier to understand.
+
+## Course completion and certification
+
+| Course details | Information |
+|---|---|
+| Platform | LinkedIn Learning |
+| Course | Data Analytics with Google Cloud BigQuery and Looker Studio |
+| Completed | November 28, 2026 (Pacific time); November 29, 2026 (UTC) |
+| Duration | 1 hour 5 minutes |
+| Skills covered | Data Analytics, Google BigQuery, Looker (Software) |
+
+The certificate below confirms my course completion.
+
+![LinkedIn Learning certificate of completion, Simran Kaur](certificate.png){fig-align="center" width="85%"}
+
+## Appendix {.unnumbered}
+
+- **GitHub repository:** <https://github.com/Simrank-DM/IBM6500-F26/tree/main/M07>
+- **GitHub Pages:** <https://simrank-dm.github.io/IBM6500-F26/M07/Simran-Kaur-M07-BigQuery-Looker-Studio.html>
+- **BigQuery:** <https://console.cloud.google.com/bigquery>
+- **Looker Studio:** <https://lookerstudio.google.com/>
