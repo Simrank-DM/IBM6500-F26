@@ -1,0 +1,48 @@
+---
+title: "IC15 – Group Member Evaluation"
+subtitle: "**Author:** Simran Kaur | **Published:** December 6, 2026 | IBM 6500 | Group 8 – TBFI CEP"
+format:
+  html:
+    embed-resources: true
+    toc: false
+    theme: cosmo
+    page-layout: article
+---
+```{=html}
+<style>
+body {font-family:Arial,sans-serif;color:#111;background:#fff;font-size:16px;line-height:1.65;margin:0 auto;max-width:900px;padding:32px;} header#title-block-header,.quarto-title-block {background:#164b39;color:white;padding:24px 30px;border-radius:12px;margin-bottom:22px;} header h1,.quarto-title-block h1 {color:white;font-size:30px;margin:0 0 12px;} .confidential {background:#f9edce;border-left:6px solid #b88423;padding:14px 18px;font-weight:bold;color:#111;} h2 {color:#164b39;border-bottom:3px solid #8abca4;padding-bottom:8px;margin-top:32px;} table {width:100%;border-collapse:collapse;margin:20px 0;} th {background:#164b39;color:white;padding:12px;text-align:left;} td {padding:12px;border-bottom:1px solid #cbded3;color:#111;} tr:nth-child(odd) td {background:#eaf4ee;} .member {border-left:5px solid #39836a;background:#f0f7f3;padding:14px 20px;margin:14px 0;border-radius:0 8px 8px 0;} .member p {margin:0;text-align:left;} .member strong {display:block;color:#164b39;font-size:18px;margin-bottom:5px;} @media print {body {padding:0;font-size:11pt;} .member {break-inside:avoid;}}
+.metadata-line {background:#eaf4ee;border-left:5px solid #39836a;padding:12px 18px;margin:0 0 18px;color:#111;font-size:15px;} .metadata-line p {margin:0;} #title-block-header h1.title {color:white;}
+</style>
+```
+
+**Evaluation period:** Week 01 through Proposal Presentation Day
+
+## Group member evaluation
+
+A grade of 100% indicates that a member fulfilled their expected responsibilities. Grades below 100% indicate that expectations were not fully met. MVP identifies one member who contributed above and beyond expectations.
+
+| Member name | Grade (%) | MVP |
+|---|---:|:---:|
+| Simran Kaur (self) | 100% | Yes |
+| Yushan Huang | 100% | No |
+| Gabriela Raygoza Quintero | 16% | No |
+| Alondra Rodriguez | 4% (Withdrew from the group at the last minute, before the final presentation.) | No |
+| Veronica Vega | N/A (Withdrew from the group shortly before the initial proposal presentation.) | No |
+
+## Individual contribution comments
+
+::: {.member}
+**Simran Kaur (self):** I developed the basic project descriptions and multiple sections of Chapter 1, completed Chapter 2 and most of Chapter 3 (excluding Yushan’s sections). I created the figures and workflow charts, established and revised the Quarto document, and developed most of both presentations. Beyond AO4, I contributed to other analytical objectives, updated shared AO1 and revised the entire document accordingly. I also managed deadlines, task distribution, revisions and fact-checking. I selected myself as MVP because of the additional responsibilities I took on throughout the semester.
+:::
+
+::: {.member}
+**Yushan Huang:** Yushan consistently contributed, took deadlines seriously and communicated respectfully. She contributed to the report, analytical objectives and presentation development. Both of us took on responsibilities beyond our assigned share to complete the project.
+:::
+
+::: {.member}
+**Gabriela Raygoza Quintero:** Gabriela showed interest in contributing, but her completed work and follow-through were limited. Both Yushan and I offered individual help, but I felt more initiative and effort were needed to meet her assigned responsibilities.
+:::
+
+::: {.member}
+**Alondra Rodriguez:** Alondra contributed very little relative to her assigned responsibilities, particularly during the later stages of the project. Other members had to take on additional work to complete the deliverables.
+:::
