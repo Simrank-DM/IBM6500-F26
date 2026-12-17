@@ -3,6 +3,7 @@ title: "IC10-2-1 Data Preparation with Case 31"
 subtitle: "Employees Federal Credit Union (EFCU) Member Opinion Survey"
 author: "Simran Kaur"
 date: "2026-11-01"
+date-modified: "2026-12-16"
 format:
   html:
     toc: true
@@ -14,7 +15,6 @@ format:
     code-summary: "Show R code"
 execute:
   echo: true
-  results: hide
   warning: false
   message: false
 ---
@@ -133,19 +133,18 @@ summary {
   font-weight: 600;
 }
 
-.callout {
-  background: transparent !important;
-  box-shadow: none !important;
-  border: 0 !important;
-  border-left: 2px solid #d6e5df !important;
-  border-radius: 0 !important;
+/* Question and answer cards */
+.qa {
+  background: #f5f9f7;
+  border-left: 4px solid #245e52;
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin: 16px 0;
 }
 
-.callout-header {
-  background: transparent !important;
-}
-
-.callout-icon { display: none; }
+.qa p { margin-bottom: .5rem; }
+.qa p:last-child { margin-bottom: 0; }
+.qa p:first-child strong { color: #245e52; }
 
 #TOC { font-size: .87rem; }
 #TOC a { color: #36584e; }
@@ -173,460 +172,535 @@ summary {
 
 # Overview
 
-I prepared the Employees Federal Credit Union (EFCU) member survey for analysis by checking the labels, response codes and missing values. The raw file contained **128 respondents and 34 variables**. The main goal was to make the data easier to interpret and decide which items could be combined into an index.
+Each section answers the questions from the instruction page. All R code is in the **R Code** section at the end.
+
+**Workflow**
+
+| Step | Result |
+|---|---|
+| 1. Import and inspect the data | 128 respondents, 34 variables |
+| 2. Create a data dictionary | Found missing value labels and a wrong label on q8 |
+| 3. Improve the metadata | Added missing value labels; q8 relabel identified |
+| 4. Create an analysis copy | Kept the 32 questionnaire items; dropped 2 precomputed scores |
+| 5. Recode special responses and reverse-code items | "No opinion" set to missing; q7, q8, q10, q37, q13–q26 reversed |
+| 6. Evaluate candidate multi-item measures | Employee index created; q30–q34 kept separate |
+| 7. Data-preparation decisions | Summary and limitations |
+| 8. Confirm the cleaning with the data dictionary | All variables labeled |
+| 9. Save the cleaned file | `Case 31 Data_efcu_1_SK_cleaned.sav` |
 
 # Data Preparation Process
 
-## 1. Review the file and create an analysis copy
+## 1. Import and inspect the data
 
-I checked the variable names, labels and response options against the questionnaire and coding guide. I kept the original data unchanged, added a respondent ID (`Res`), and removed two duplicate precomputed employee scores. This left the 32 survey items and an ID before adding the new variables.
+### 1.1 Questions to answer
 
-## 2. Correct variable and value labels
+::: {.qa}
+**1. How many rows and columns are in the imported data?**
 
-Q8 was incorrectly labeled “statement frequency,” even though it asks about borrowing rates. I corrected that label and clarified other vague labels. I also completed missing response labels, including the middle points of the agreement scales and the “Unaware” category for service awareness.
+128 rows (respondents) and 34 columns (variables).
+:::
 
-## 3. Check response patterns and missing values
+::: {.qa}
+**2. What are the variable names?**
 
-All observed response codes were within the allowed ranges. Eight respondents selected the same answer across the nine agreement items. I flagged and retained them because that pattern alone was not enough to establish careless responding.
+q3–q27, q30–q34, q37, q38, `OverallEmployeePerformace` and `employeeperformance`.
+:::
 
-“No opinion” and “No answer” were treated as missing rather than numerical ratings. Q7 had **10 missing responses**, Q8 had **21**, and Q37 had **7**. Recoding “No answer” on Q12 added **22 missing responses** for that item.
+::: {.qa}
+**3. Which variables look like questionnaire items, and which look like precomputed variables?**
 
-## 4. Recode items for clearer interpretation
+The 32 variables named `q` + a number are questionnaire items. `OverallEmployeePerformace` and `employeeperformance` are precomputed: they have decimal values (e.g., 3.75), no value labels, and both equal the mean of q3–q6 (mean = 4.21).
+:::
 
-I created reversed versions of Q7, Q8, Q10 and Q37 while keeping the originals. Higher scores then represent higher perceived rates, better statement accuracy or better overall management ratings, depending on the item. For Q8, a higher score means higher borrowing rates, which is not necessarily favorable.
+::: {.qa}
+**4. What is the difference between a variable label and a value label?**
 
-I checked that the original and reversed values matched correctly. Q9 was handled separately with an “about right” flag because its preferred response sits in the middle of the scale. I kept the service-awareness categories separate rather than averaging their codes.
+A variable label describes the whole question (q10 = "statement accuracy"). A value label explains one code (q10: 1 = Excellent, 4 = Poor).
+:::
 
-## 5. Test whether items belong in a composite
+::: {.qa}
+**5. Which variables contain missing values?**
 
-I used Cronbach’s alpha and a one-factor analysis to assess two candidate measures, alongside the meaning of the questions.
+q7 (10), q8 (21) and q37 (7). These are the "No Opinion" / "No answer" code 6, which `read_sav()` turned into `NA` on import. q12 also has "No answer" responses, but they are stored as code 3, not as `NA`.
+:::
 
-| Candidate measure | Key finding | Decision |
+## 2. Create a data dictionary
+
+### 2.1 Questions to answer
+
+::: {.qa}
+**1. Which variables have clear, useful labels?**
+
+The employee items (q3–q6, e.g., "Employees are Courteous"), q10 ("statement accuracy"), q12 ("Account Confidential") and the awareness items q13–q26, which name each service (e.g., "regular share account").
+:::
+
+::: {.qa}
+**2. Which labels should be revised for readability in the report?**
+
+- **q8:** labeled "statement frequency," which is q9's topic. q8 asks about borrowing rates.
+- **q7, q37, q38:** short labels ("savings rates," "overall rating") that don't say what was rated.
+- **The two precomputed variables:** no labels, and one name has a typo ("Performace").
+:::
+
+::: {.qa}
+**3. Which variables are nominal, ordinal, or approximately interval?**
+
+| Scale | Variables | Example from the questionnaire |
 |---|---|---|
-| Employee proficiency: Q3–Q6 | Alpha = **.87**, with all factor loadings at least **.72** | Combine into an employee index. |
-| Operational effectiveness: Q30–Q34 | Alpha = **.54**, with weak support for one common factor | Keep the five items separate. |
+| Nominal | q11, q12, q27, q38 | q12 (Yes / No): categories with no order |
+| Ordinal | q7, q8, q9, q10, q37, q13–q26 | q10 (Excellent to Poor): ordered, but the gaps aren't equal |
+| Approximately interval | q3–q6, q30–q34 | q3 (Strongly Disagree to Strongly Agree): 5 roughly equal steps, so means are OK |
+:::
 
-The employee items describe related staff qualities. The operations items cover several topics, including rates, privacy and loan processing, so a single score would be harder to interpret.
+::: {.qa}
+**4. Which value labels are essential, and which are predictable?**
 
-## 6. Create the employee index and save the data
+Essential: the special codes (6 = No Opinion / No answer, 3 = No answer, 3 = Unaware) and the end points that show direction (1 = Very High vs. 1 = Strongly Disagree). Predictable: the middle points of the 5-point agreement scale (2–4) once the ends are known.
+:::
 
-I calculated `employee_proficiency_index` as the mean of Q3–Q6. The average score was approximately **4.21 out of 5**, suggesting generally positive staff ratings. The rebuilt index matched the precomputed employee score in the original file.
+## 3. Improve the metadata
 
-The cleaned dataset was saved as `Case 31 Data_efcu_1_cleaned_SS.sav`, preserving the corrected labels, recoded variables and employee index.
+### 3.1 Coding instructions (Case Exhibit 31.2)
+
+::: {.qa}
+**Which codes in the file have no label?**
+
+- 2, 3 and 4 on the agreement items (q3–q6, q30–q34). Only 1 and 5 are labeled.
+- 3 = "Unaware" on q13–q26.
+- 3 = "No answer" on q11, q12, q27 and q38.
+- 6 = "No answer" on q37.
+:::
+
+### 3.3 Fixing Metadata Problems
+
+::: {.qa}
+**1. Complete the label changes for every variable that needs them.**
+
+Done in the `add-labels` chunk (Labels tab): value labels were added for the agreement scale, "Unaware," "No answer" and q37.
+:::
+
+::: {.qa}
+**2. How should q8 be relabeled?**
+
+`set_variable_labels(q8 = "Borrowing rates (rates CU charges on loans)")`. Its old label, "statement frequency," duplicated q9, but q8 uses the Very High to Very Low scale for loan rates.
+:::
+
+## 4. Create an analysis copy
+
+::: {.qa}
+**Why could using an already computed index be a problem?**
+
+We don't know how it was built: which items went in, whether any were reversed, or how missing values were handled. The goal of this assignment is to test whether the items belong together before combining them. Using a ready-made score skips that test.
+:::
+
+### 4.1 Data-quality checks
+
+::: {.qa}
+**Does any variable contain a value the questionnaire does not define?**
+
+No. Every observed value fits the coding in Exhibit 31.2. Code 3 in q12 is a defined "No answer" code, not an error, and q9 only uses 3 (About Right) and 4 (Not Often Enough).
+:::
+
+## 5. Recode special responses and reverse-code items
+
+### 5.1 "No Opinion" and "No answer" responses
+
+::: {.qa}
+**Result.** No 6s were left, because they had already become `NA` on import, and the recode makes sure of it. Missing values: q7 = 10, q8 = 21, q37 = 7.
+:::
+
+### 5.2 Reverse coding questions
+
+::: {.qa}
+**1. Why is a reversal inappropriate for q9? How could you code q9 instead?**
+
+The best answer, "About Right" (3), is in the middle. Both ends are complaints (too often, or not often enough). Reversing would still not make higher mean better. Instead, code it as a yes/no flag: 1 = About Right, 0 = any other answer (e.g., `if_else(q9 == 3, 1, 0)`).
+:::
+
+::: {.qa}
+**2. Why should q13–q26 not be reversed or averaged into one score? What is better?**
+
+They are categories about 14 different services, not ratings from bad to good. An average such as 2.3 has no clear meaning, and knowing one service says nothing about another. A better summary: the percentage of members in each category for each service, or a count of how many services each member has used.
+:::
+
+### 5.2.2 Awareness Items as Ordinal Scale
+
+::: {.qa}
+**Result.** `4 - x` creates q13r–q26r, where 1 = Unaware, 2 = Aware but not used and 3 = Aware and used, so higher means more familiarity. Each item stays separate.
+:::
+
+### 5.3 Verify the recoding
+
+::: {.qa}
+**Did the recoding work?**
+
+Yes. The counts show:
+
+- no 6s remain in q7, q8 or q37 (they are `NA`);
+- 1 became the top value and the top value became 1 (5 for q7, q8, q37; 4 for q10);
+- `NA` stayed `NA` in the reversed versions;
+- higher values now mean higher rates (q7r, q8r) and a better rating (q10r, q37r). For q8r, higher borrowing rates are not good for members.
+:::
+
+## 6. Evaluate candidate multi-item measures
+
+### 6.3 Questions to answer
+
+| Question | Employee proficiency (q3–q6) | Operational effectiveness (q30–q34) |
+|---|---|---|
+| 1. Reliability (raw_alpha) | **.87**, high | **.54**, low |
+| 2. Item-total (r.drop) | .66 to .82; every item contributes. q4 (helpful) matters most: alpha drops to .79 without it | .22 to .48; q33 (.22) and q34 (.22) are weak. None negative |
+| 3. Factor loadings | .72 to .92, all above .70; one factor explains 63% of variance (over 50%) | .30 to .79; only q32 passes .70, and one factor explains just 23% |
+| 4. One factor makes sense? | Yes: all four describe staff | No: the items cover different parts of operations |
+| 5. Create an index? | **Yes** | **No** |
+
+::: {.qa}
+**Explanation**
+
+- **Employee proficiency:** the statistics and the wording agree. All four items are about how employees treat members (courteous, helpful, professional, available), so one index is easy to interpret.
+- **Operational effectiveness:** the items measure different things. q30 is about loan rates being lower than competitors' (price, not operations), q31 is confidentiality, q33 is whether services meet members' needs (satisfaction), and q34 is how easy the loan application is. Only q32 (prompt loan processing) is really about operational efficiency, and it's the only strong loading. No item correlates negatively or is worded in reverse, so reversing wouldn't help.
+- **How I'll analyze them instead:** one item at a time, with names that fit each one (e.g., q30 = loan rate competitiveness, q32 = processing efficiency).
+- I did not use one alpha cutoff as the rule. The decision combines reliability, loadings, wording and how the index would be used.
+:::
+
+### 6.4 Create indexes only when justified
+
+::: {.qa}
+**Result.** The employee proficiency index ranges from 2.75 to 5, with a mean of 4.21, so members rate employees positively. The operational effectiveness line was deleted, so q30–q34 stay as five separate items, and each will be analyzed on its own (frequencies, mean and median per item, and item-level tests).
+:::
+
+## 7. Data-preparation decisions
+
+- **Import:** read `Case 31 Data_efcu_1.sav` with `read_sav()`: 128 respondents, 34 variables. "No Opinion" / "No answer" code 6 became `NA` on import.
+- **Dictionary:** the agreement items labeled only their end points, "Unaware" and "No answer" codes had no labels, and q8 had q9's label. Scales are nominal (yes/no), ordinal (rates, ratings, awareness) or approximately interval (agreement).
+- **Labels:** added the missing value labels using Exhibit 31.2. q8 should be relabeled as borrowing rates.
+- **Kept / excluded:** kept the 32 questionnaire items. Excluded the two precomputed scores, because their construction is unknown.
+- **Missing values:** code 6 on q7, q8 and q37 set to `NA`.
+- **Reverse coding:** reversed q7, q8, q10, q37 and (as ordinal) q13–q26 into new variables. q9 was not reversed; an "about right" flag fits it better. Checked each one with `count()` tables.
+- **Reliability / factor analysis:** employee items α = .87 with loadings .72–.92; operations items α = .54 with weak, uneven loadings.
+- **Indexes:** created the employee proficiency index only. q30–q34 stay separate.
+- **Limitations:** a small sample (128), 16% missing on q8, and the precomputed scores' method is unknown.
+
+## 8. Confirm the cleaning with the data dictionary
+
+::: {.qa}
+**Is the wrangling complete?** Yes. The missing value labels are added, the reversed variables have their own labels, and the employee index is included.
+:::
+
+## 9. Save the cleaned file
+
+::: {.qa}
+**Saved?** Yes, as `Case 31 Data_efcu_1_SK_cleaned.sav` (my initials, SK, plus "cleaned"). The file includes the corrected labels, recoded and reversed variables, and the employee proficiency index.
+:::
 
 # R Code
 
-Each tab includes the R code and a compact summary of its main results.
-
 ::: {.panel-tabset}
 
-## Import and inspect
+## Setup
 
 ```{r}
 #| label: setup
 library(tidyverse)
 library(haven)
 library(labelled)
+library(janitor)
+library(sjPlot)
 library(psych)
-library(knitr)
-
-theme_set(theme_minimal())
+library(skimr)
+library(gt)
+set_theme(theme_minimal())
 ```
+
+## Import
 
 ```{r}
 #| label: import
 data_raw <- read_sav("Case 31 Data_efcu_1.sav")
+```
 
+```{r}
+#| label: inspect
 dim(data_raw)
 names(data_raw)
-```
-
-```{r}
-#| label: types
 glimpse(data_raw)
+skim(data_raw) # descriptive statistics, including missing values
+summary(data_raw) # Min, Max
 ```
 
 ```{r}
-#| label: missing-count
+#| label: missing-raw
 data_raw |>
-  summarise(across(everything(), ~ sum(is.na(.x)))) |>
+  summarise(across(everything(), \(x) sum(is.na(x)))) |>
   pivot_longer(everything(), names_to = "variable", values_to = "n_missing") |>
-  filter(n_missing > 0) |>
-  kable()
+  filter(n_missing > 0)
 ```
 
+## Dictionary
+
 ```{r}
-#| label: check-precomputed
-data_raw |>
-  mutate(mean_q3_q6 = rowMeans(across(q3:q6))) |>
-  summarise(
-    same_as_overall  = all.equal(mean_q3_q6, as.numeric(OverallEmployeePerformace)),
-    two_cols_identical = identical(as.numeric(OverallEmployeePerformace),
-                                   as.numeric(employeeperformance))
+#| label: dictionary
+data_dictionary <- tibble(
+  variable = names(data_raw),
+  variable_label = map_chr(data_raw, \(x) attr(x, "label") %||% ""),
+  class = map_chr(data_raw, \(x) class(x)[1]),
+  n_distinct = map_int(data_raw, n_distinct),
+  value_labels = map_chr(
+    data_raw,
+    \(x) {
+      labs <- attr(x, "labels")
+      if (is.null(labs)) "" else str_c(labs, "=", names(labs), collapse = "; ")
+    }
   )
+)
+data_dictionary |> gt()
 ```
 
 ```{r}
-#| label: dictionary-fn
-make_dictionary <- function(df) {
-  tibble(
-    variable       = names(df),
-    variable_label = map_chr(df, ~ var_label(.x) %||% NA_character_),
-    class          = map_chr(df, ~ class(.x)[1]),
-    n_distinct     = map_int(df, ~ n_distinct(.x, na.rm = TRUE)),
-    n_missing      = map_int(df, ~ sum(is.na(.x))),
-    value_labels   = map_chr(df, function(x) {
-      lab <- val_labels(x)
-      if (is.null(lab)) NA_character_ else paste0(lab, " = ", names(lab), collapse = "; ")
-    })
-  )
-}
-
-data_dictionary <- make_dictionary(data_raw)
-kable(data_dictionary)
+#| label: dictionary-easy
+data_raw |> view_df()
 ```
 
-### Results summary
+## Labels
 
 ```{r}
-#| label: compact-summary-1
-#| results: markup
-#| echo: false
-tibble(Respondents = nrow(data_raw), Variables = ncol(data_raw)) |> kable()
-```
-
-## Labels and IDs
-
-```{r}
-#| label: label-gaps
-val_labels(data_raw[c("q3", "q13", "q11", "q12", "q37")])
+#| label: label-demo
+var_label(data_raw$q7)
+val_labels(data_raw$q7)
+# Add a label to one code, then strip all value labels
+data_raw$q7 |> add_value_labels("Refused" = 7) |> val_labels()
+data_raw$q7 |> add_value_labels("Refused" = 7)
+data_raw$q7 |> var_label()
+data_raw$q7 |> remove_var_label() |> var_label()
+data_raw$q7 |> val_labels()
 ```
 
 ```{r}
-#| label: repair-labels
-data_labelled <- data_raw   # data_raw stays untouched as the reference copy
-
-likert5 <- c("Strongly Disagree" = 1, "Disagree" = 2, "Uncertain" = 3,
-             "Agree" = 4, "Strongly Agree" = 5)
-aware3  <- c("Aware and Have Used" = 1, "Aware but Have Not Used" = 2, "Unaware" = 3)
-yesno3  <- c("Yes" = 1, "No" = 2, "No answer" = 3)
-
-data_labelled <- data_labelled |>
-  set_value_labels(
-    q3 = likert5, q4 = likert5, q5 = likert5, q6 = likert5,
-    q30 = likert5, q31 = likert5, q32 = likert5, q33 = likert5, q34 = likert5,
-    q37 = c("Excellent" = 1, "Good" = 2, "Average" = 3,
-            "Poor" = 4, "Very Poor" = 5, "No answer" = 6)
-  ) |>
+#| label: add-labels
+# Agreemnet Likert Type scale value lables
+five_pt_likert <- c(
+  "Strongly Disagree" = 1,
+  "Disagree" = 2,
+  "Uncertain" = 3,
+  "Agree" = 4,
+  "Strongly Agree" = 5
+)
+data_labelled <- data_raw |>
+  #select(-c(OverallEmployeePerformace, employeeperformance)) |>
   mutate(
-    across(q13:q26, ~ labelled(as.numeric(.x), aware3, label = var_label(.x))),
-    across(c(q11, q12, q27, q38), ~ labelled(as.numeric(.x), yesno3, label = var_label(.x)))
+    across(c(q3:q6, q30:q34), \(x) add_value_labels(x, five_pt_likert))
   )
-```
-
-```{r}
-#| label: fix-var-labels
+# Missing "unaware" and "no answer" codes
 data_labelled <- data_labelled |>
-  set_variable_labels(
-    q7  = "Rates CU pays on share (savings) accounts",
-    q8  = "Rates CU charges to borrow funds",
-    q9  = "Frequency of account statements",
-    q37 = "Overall rating of how the CU is managed and operated",
-    q38 = "Lives in the headquarters area",
-    OverallEmployeePerformace = "Precomputed mean of q3-q6 (from file)",
-    employeeperformance       = "Precomputed mean of q3-q6 (duplicate, from file)"
+  mutate(
+    across(q13:q26, \(x) add_value_labels(x, "Unaware" = 3)),
+    across(c(q11, q12, q27, q38), \(x) add_value_labels(x, "No answer" = 3)),
+    q37 = set_value_labels(
+      q37,
+      c(
+        "Excellent" = 1,
+        "Good" = 2,
+        "Average" = 3,
+        "Poor" = 4,
+        "Very Poor" = 5,
+        "No answer" = 6
+      )
+    )
   )
-
-var_label(data_labelled$q8)
+val_labels(data_labelled$q13)
+val_labels(data_labelled$q11)
+var_label(data_labelled$q37)
+view_df(data_labelled)
 ```
+
+## Analysis copy
 
 ```{r}
 #| label: analysis-copy
 data <- data_labelled |>
-  mutate(Res = row_number(), .before = 1) |>
-  set_variable_labels(Res = "Respondent ID") |>
-  select(Res, matches("^q[0-9]+$"))
-
-dim(data)
+  select(matches("^q\\d+$"))
+names(data)
 ```
 
-### Results summary
-
 ```{r}
-#| label: compact-summary-2
-#| results: markup
-#| echo: false
-tibble(Respondents = nrow(data), Survey_items = ncol(data) - 1,
-       Respondent_ID = "Res", Duplicate_scores_removed = 2) |> kable()
-```
-
-## Quality checks
-
-```{r}
-#| label: quality-check
+#| label: quality-checks
+library(gt)
 data |>
-  pivot_longer(-Res, names_to = "item", values_to = "value") |>
-  group_by(item) |>
+  # Plain numbers are needed to stack columns that have different labels
+  mutate(across(everything(), as.numeric)) |>
+  pivot_longer(everything(), names_to = "variable") |>
   summarise(
-    observed = paste(sort(unique(na.omit(as.numeric(value)))), collapse = ", "),
+    values_observed = str_c(sort(unique(value)), collapse = ", "),
     n_missing = sum(is.na(value)),
-    .groups = "drop"
+    pct_missing = round(mean(is.na(value)) * 100, 1),
+    .by = variable
   ) |>
-  arrange(parse_number(item)) |>
-  kable()
-```
-
-```{r}
-#| label: straightline
-agree_items <- c(paste0("q", 3:6), paste0("q", 30:34))
-
-straightliners <- data |>
-  mutate(n_unique = apply(zap_labels(across(all_of(agree_items))), 1,
-                          \(r) n_distinct(r, na.rm = TRUE))) |>
-  filter(n_unique == 1) |>
-  select(Res, all_of(agree_items))
-
-nrow(straightliners)
-kable(straightliners)
-```
-
-```{r}
-#| label: frequencies
-freq_table <- function(df, item) {
-  x    <- df[[item]]
-  labs <- val_labels(x)
-  tibble(code = as.numeric(x)) |>
-    count(code) |>
-    mutate(
-      item  = item,
-      label = if (is.null(labs)) NA_character_ else names(labs)[match(code, labs)],
-      label = if_else(is.na(code), "(missing)", label),
-      pct   = round(100 * n / sum(n), 1)
-    ) |>
-    select(item, code, label, n, pct)
-}
-
-freqs <- map(names(data)[-1], \(v) freq_table(data, v)) |> list_rbind()
-```
-
-```{r}
-#| label: undefined-check
-data |>
-  summarise(across(everything(), ~ sum(is.nan(as.numeric(.x)) | is.infinite(as.numeric(.x))))) |>
-  pivot_longer(everything()) |>
-  summarise(total_undefined = sum(value))
-```
-
-### Results summary
-
-```{r}
-#| label: compact-summary-3
-#| results: markup
-#| echo: false
-tibble(Check = c("Straight-lined agreement items", "Action"),
-       Result = c(as.character(nrow(straightliners)), "Flagged and retained")) |> kable()
+  gt()
 ```
 
 ## Recoding
 
 ```{r}
-#| label: special-missing
-data <- data |>
-  mutate(across(c(q7, q8, q37), ~ na_if(as.numeric(.x), 6) |>
-                  labelled(labels = val_labels(.x), label = var_label(.x))))
-
-data |> summarise(across(c(q7, q8, q37), ~ sum(.x == 6, na.rm = TRUE)))
+#| label: check-no-opinion
+data |>
+  summarise(across(c(q7, q8, q37), \(x) sum(x == 6, na.rm = TRUE)))
 ```
 
 ```{r}
-#| label: noanswer-missing
-data |> summarise(across(c(q11, q12, q27, q38), ~ sum(.x == 3, na.rm = TRUE)))
-
+#| label: recode-no-opinion
 data <- data |>
-  mutate(across(c(q11, q12, q27, q38), ~ na_if(as.numeric(.x), 3) |>
-                  labelled(labels = val_labels(.x), label = var_label(.x))))
-
-data |> summarise(across(c(q11, q12, q27, q38), ~ sum(is.na(.x))))
+  mutate(across(c(q7, q8, q37), \(x) na_if(x, 6)))
 ```
 
 ```{r}
-#| label: reverse
+#| label: reverse-code
 data <- data |>
   mutate(
-    q7r  = 6 - as.numeric(q7),
-    q8r  = 6 - as.numeric(q8),
-    q37r = 6 - as.numeric(q37),
-    q10r = 5 - as.numeric(q10)
-  ) |>
-  set_value_labels(
-    q7r  = c("Very Low" = 1, "Low" = 2, "Average" = 3, "High" = 4, "Very High" = 5),
-    q8r  = c("Very Low" = 1, "Low" = 2, "Average" = 3, "High" = 4, "Very High" = 5),
-    q10r = c("Poor" = 1, "Fair" = 2, "Good" = 3, "Excellent" = 4),
-    q37r = c("Very Poor" = 1, "Poor" = 2, "Average" = 3, "Good" = 4, "Excellent" = 5)
+    q7r = 6 - q7,
+    q8r = 6 - q8,
+    q10r = 5 - q10,
+    q37r = 6 - q37
   ) |>
   set_variable_labels(
-    q7r  = "Rates CU pays on share accounts (reversed: 5 = Very High)",
-    q8r  = "Rates CU charges to borrow (reversed: 5 = Very High)",
-    q10r = "Statement accuracy (reversed: 4 = Excellent)",
-    q37r = "Overall rating of CU management (reversed: 5 = Excellent)"
+    q7r = "Savings rates (reversed: higher = higher rates)",
+    q8r = "Rates, q8 (reversed: higher = higher rates)",
+    q10r = "Statement accuracy (reversed: higher = better)",
+    q37r = "Overall rating (reversed: higher = better)"
+  ) |>
+  set_value_labels(
+    q7r = c(
+      "Very Low" = 1,
+      "Low" = 2,
+      "Average" = 3,
+      "High" = 4,
+      "Very High" = 5
+    ),
+    q8r = c(
+      "Very Low" = 1,
+      "Low" = 2,
+      "Average" = 3,
+      "High" = 4,
+      "Very High" = 5
+    ),
+    q10r = c("Poor" = 1, "Fair" = 2, "Good" = 3, "Excellent" = 4),
+    q37r = c(
+      "Very Poor" = 1,
+      "Poor" = 2,
+      "Average" = 3,
+      "Good" = 4,
+      "Excellent" = 5
+    )
   )
 ```
 
 ```{r}
-#| label: q9-recode
+#| label: awareness-reverse
 data <- data |>
-  mutate(q9_right = case_when(
-    q9 == 3 ~ 1,
-    q9 %in% c(1, 2, 4, 5) ~ 0
-  )) |>
-  set_value_labels(q9_right = c("Not about right" = 0, "About right" = 1)) |>
-  set_variable_labels(q9_right = "Statement frequency is about right (1 = yes)")
-
-count(data, q9, q9_right)
+  mutate(across(
+    q13:q26,
+    \(x) labelled(
+      4 - as.numeric(x),
+      labels = c("Unaware" = 1, "Aware but Have Not Used" = 2, "Aware and Have Used" = 3),
+      label = str_c(var_label(x), " (reversed: higher = more aware/use)")
+    ),
+    .names = "{.col}r"
+  ))
+data |> count(q13, q13r)
 ```
 
 ```{r}
-#| label: awareness-demo
-awareness_demo <- data |>
-  select(q13:q26) |>
-  mutate(across(everything(), ~ 4 - as.numeric(.x), .names = "{.col}r")) |>
-  set_value_labels(.labels = c("Unaware" = 1, "Aware but Have Not Used" = 2,
-                               "Aware and Have Used" = 3),
-                   .strict = FALSE)
-
-count(awareness_demo, q13, q13r)
+#| label: verify-recode
+data |> count(q7, q7r)
+data |> count(q8, q8r)
+data |> count(q10, q10r)
+data |> count(q37, q37r)
 ```
 
-```{r}
-#| label: verify
-list(
-  q7  = count(data, q7,  q7r),
-  q8  = count(data, q8,  q8r),
-  q10 = count(data, q10, q10r),
-  q37 = count(data, q37, q37r)
-)
-```
-
-### Results summary
-
-```{r}
-#| label: compact-summary-4
-#| results: markup
-#| echo: false
-tibble(Item = c("Q7", "Q8", "Q12", "Q37"),
-       Missing = c(sum(is.na(data$q7)), sum(is.na(data$q8)),
-                   sum(is.na(data$q12)), sum(is.na(data$q37)))) |> kable()
-cat("Reversed: Q7, Q8, Q10, Q37. Q9: about-right flag. Originals retained.")
-```
-
-## Reliability
-
-```{r}
-#| label: item-sets
-employee_items   <- c("q3", "q4", "q5", "q6")
-operations_items <- c("q30", "q31", "q32", "q33", "q34")
-
-as_num <- function(df, items) df |> select(all_of(items)) |> zap_labels() |> as.data.frame()
-```
+## Reliability & index
 
 ```{r}
 #| label: employee-alpha
-employee_alpha <- alpha(as_num(data, employee_items))
-employee_alpha$total |> kable(digits = 3)
-employee_alpha$item.stats[, c("r.drop", "mean", "sd")] |> kable(digits = 3)
-employee_alpha$alpha.drop[, "raw_alpha", drop = FALSE] |> kable(digits = 3)
+employee_items <- data |>
+  select(q3:q6) |>
+  remove_val_labels() |>
+  remove_var_label()
+library(psych)
+employee_items |> alpha()
 ```
 
 ```{r}
 #| label: employee-fa
-employee_fa <- fa(as_num(data, employee_items), nfactors = 1, fm = "minres")
-print(employee_fa$loadings, cutoff = 0)
+employee_fa <- psych::fa(
+  employee_items,
+  nfactors = 1,
+  rotate = "none",
+  fm = "minres"
+)
+employee_fa
+employee_fa$loadings
+employee_fa$communality
 ```
 
 ```{r}
 #| label: operations-alpha
-operations_alpha <- alpha(as_num(data, operations_items))
-operations_alpha$total |> kable(digits = 3)
-operations_alpha$item.stats[, c("r.drop", "mean", "sd")] |> kable(digits = 3)
-operations_alpha$alpha.drop[, "raw_alpha", drop = FALSE] |> kable(digits = 3)
+operations_items <- data |>
+  select(q30:q34) |>
+  remove_val_labels() |>
+  remove_var_label()
+operations_alpha <- psych::alpha(operations_items)
+operations_alpha$total
+operations_alpha$item.stats
 ```
 
 ```{r}
 #| label: operations-fa
-operations_fa <- fa(as_num(data, operations_items), nfactors = 1, fm = "minres")
-print(operations_fa$loadings, cutoff = 0)
-cor(as_num(data, operations_items)) |> round(2) |> kable()
+operations_fa <- psych::fa(
+  operations_items,
+  nfactors = 1,
+  rotate = "none",
+  fm = "minres"
+)
+operations_fa$loadings
+operations_fa$communality
 ```
 
-### Results summary
-
 ```{r}
-#| label: compact-summary-5
-#| results: markup
-#| echo: false
-tibble(Measure = c("Employee proficiency", "Operational effectiveness"),
-       Alpha = round(c(employee_alpha$total$raw_alpha,
-                       operations_alpha$total$raw_alpha), 2),
-       Decision = c("Create index", "Keep items separate")) |> kable()
-```
-
-## Index and export
-
-```{r}
-#| label: indexes
+#| label: create-indexes
 data <- data |>
   mutate(
-    employee_proficiency_index = rowMeans(across(all_of(employee_items), as.numeric), na.rm = TRUE),
-    employee_proficiency_index = if_else(is.nan(employee_proficiency_index), NA_real_,
-                                         employee_proficiency_index),
-    operational_effectiveness_index = rowMeans(across(all_of(operations_items), as.numeric), na.rm = TRUE),
-    operational_effectiveness_index = if_else(is.nan(operational_effectiveness_index), NA_real_,
-                                              operational_effectiveness_index)
+    employee_proficiency_index = rowMeans(pick(q3:q6), na.rm = TRUE),
+    across(ends_with("_index"), \(x) if_else(is.nan(x), NA_real_, x))
   ) |>
-  set_variable_labels(
-    employee_proficiency_index = "Employee proficiency index: mean of q3-q6 (alpha = .87)"
-  )
+  set_variable_labels(employee_proficiency_index = "Employee proficiency index (mean of q3-q6)")
+```
 
+```{r}
+#| label: check-indexes
 data |>
-  summarise(across(ends_with("_index"),
-                   list(min = ~ min(.x, na.rm = TRUE), mean = ~ mean(.x, na.rm = TRUE),
-                        max = ~ max(.x, na.rm = TRUE), n_na = ~ sum(is.na(.x))))) |>
-  pivot_longer(everything()) |>
-  kable(digits = 3)
-
-# matches the precomputed column, which confirms it was the same mean of q3-q6
-all.equal(data$employee_proficiency_index, as.numeric(data_raw$employeeperformance))
-
-# drop the index the evidence doesn't support
-data <- data |> select(-operational_effectiveness_index)
+  select(ends_with("_index")) |>
+  summary()
 ```
 
-```{r}
-#| label: save
-write_sav(data, "Case 31 Data_efcu_1_cleaned_SS.sav")
+## Final check
 
-# round-trip check
-check <- read_sav("Case 31 Data_efcu_1_cleaned_SS.sav")
-dim(check)
+```{r}
+# Data dictionary with view_df()
+data |> view_df()
 ```
 
-### Results summary
+## Save
 
 ```{r}
-#| label: compact-summary-6
-#| results: markup
-#| echo: false
-tibble(Index = "Employee proficiency",
-       Mean = round(mean(data$employee_proficiency_index, na.rm = TRUE), 2),
-       Respondents = nrow(check), Variables_saved = ncol(check)) |> kable()
-cat("Saved: Case 31 Data_efcu_1_cleaned_SS.sav")
+#| label: save-spss
+data |>
+  write_sav("Case 31 Data_efcu_1_SK_cleaned.sav")
 ```
 
 :::
 
 # Reflection
 
-The most useful part for me was learning to check what each code means before starting the analysis. Q8 had the wrong label, and “no answer” on Q12 needed to become missing. These are small details, but they can change how the results are interpreted.
+The most useful part for me was learning to check what each code means before starting the analysis. Q8 had the wrong label, and the "No answer" codes had no labels. These are small details, but they can change how the results are interpreted.
 
 Reliability made me think more carefully about combining questions. Q30–Q34 appear together and use the same response scale, but that does not automatically make them one measure. For future projects, I would set up the coding sheet and respondent IDs before entering data to reduce avoidable errors.
 
@@ -634,4 +708,3 @@ Reliability made me think more carefully about combining questions. Q30–Q34 ap
 
 - [Case 31 report - GitHub Pages](https://simrank-dm.github.io/IBM6500-F26/IC-Case%2031/IC10-2-1%20-%20Data%20Preparation/IC-M08-Data-Preparation-Case-31-R.html)
 - [Case 31 repository](https://github.com/Simrank-DM/IBM-case31-data-prep)
-
